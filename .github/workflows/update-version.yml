@@ -1,0 +1,42 @@
+
+name: Update version.txt
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Enter the new version number"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  update-version:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Update version.txt
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+$ ]]; then
+            echo "Invalid version number"
+            exit 1
+          fi
+
+          echo "$VERSION" > version.txt
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add version.txt
+          git diff --cached --quiet || (
+            git commit -m "Update version.txt"
+            git push
+          )
